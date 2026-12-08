@@ -1,0 +1,52 @@
+<?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('budgets', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('user_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('category_id')
+                ->constrained('categories')
+                ->cascadeOnDelete();
+
+            $table->decimal('amount', 12, 2);
+
+            $table->unsignedTinyInteger('month');
+
+            $table->unsignedSmallInteger('year');
+
+            $table->timestamps();
+
+            $table->softDeletes();
+
+            // Prevent duplicate budget for same category/month/year
+            $table->unique(
+                ['user_id', 'category_id', 'month', 'year'],
+                'unique_user_category_budget'
+            );
+
+            // Indexes for faster dashboard/budget queries
+            $table->index(['user_id', 'year', 'month']);
+            $table->index(['user_id', 'category_id']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('budgets');
+    }
+};
